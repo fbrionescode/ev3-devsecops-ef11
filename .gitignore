@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+dependency-check-report/
+zap-report.html
+app.log
