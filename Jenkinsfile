@@ -65,10 +65,11 @@ pipeline {
 
         stage('Security Test') {
             steps {
-                echo '=== Etapa Security Test (1/2): OWASP Dependency-Check 12.x.x ==='
+                echo '=== Etapa Security Test (1/2): OWASP Dependency-Check 12.2.2 ==='
+                sh 'mkdir -p dependency-check-report'
                 dependencyCheck(
                     odcInstallation: 'DP-Check-12',
-                    additionalArguments: '--scan . --enableExperimental --format HTML --format XML --out dependency-check-report'
+                    additionalArguments: '--project "Flask DevSecOps EF11" --scan . --enableExperimental --format HTML --format XML --out dependency-check-report'
                 )
                 dependencyCheckPublisher pattern: 'dependency-check-report/dependency-check-report.xml'
 
@@ -97,7 +98,6 @@ pipeline {
                 '''
             }
         }
-    }
 
     post {
         always {
