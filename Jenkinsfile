@@ -67,10 +67,12 @@ pipeline {
             steps {
                 echo '=== Etapa Security Test (1/2): OWASP Dependency-Check 12.2.2 ==='
                 sh 'mkdir -p dependency-check-report'
-                dependencyCheck(
-                    odcInstallation: 'DP-Check-12',
-                    additionalArguments: '--project "Flask DevSecOps EF11" --scan . --enableExperimental --format HTML --format XML --out dependency-check-report'
-                )
+                withCredentials([string(credentialsId: 'nvd-api-key', variable: 'NVD_API_KEY')]) {
+                    dependencyCheck(
+                        odcInstallation: 'DP-Check-12',
+                        additionalArguments: "--project \"Flask DevSecOps EF11\" --scan . --enableExperimental --disableOssIndex --nvdApiKey ${NVD_API_KEY} --nvdApiDelay 1000 --format HTML --format XML --out dependency-check-report"
+                    )
+                }
                 dependencyCheckPublisher pattern: 'dependency-check-report/dependency-check-report.xml'
 
                 echo '=== Etapa Security Test (2/2): Escaneo dinamico con OWASP ZAP ==='
@@ -99,6 +101,8 @@ pipeline {
             }
         }
     }
+
+    
 
     post {
         always {
